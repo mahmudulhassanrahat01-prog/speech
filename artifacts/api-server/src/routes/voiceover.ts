@@ -14,29 +14,19 @@ const router: IRouter = Router();
 
 const PREDEFINED_VOICES = [
   {
-    id: "pNInz6obpgmo5kwVteon",
-    name: "Adam - Deep Emotional Narrator",
-    description: "Deep, warm, and emotionally resonant. Ideal for long-form storytelling.",
-  },
-  {
     id: "21m00Tcm4TlvDq8ikWAM",
     name: "Rachel - Soft Storyteller",
     description: "Gentle and intimate. Great for personal narratives and audiobooks.",
   },
   {
-    id: "AZnzlk1XvdvUeBnXmlld",
-    name: "Domi - Bold and Confident",
-    description: "Assertive and clear. Works well for corporate or educational content.",
+    id: "29vD33N1CtxCmqQRPOHJ",
+    name: "Drew - News Narrator",
+    description: "Clear and authoritative. Ideal for news, documentaries, and narration.",
   },
   {
-    id: "EXAVITQu4vr4xnSDxMaL",
-    name: "Bella - Warm and Natural",
-    description: "Natural and conversational with a warm, approachable tone.",
-  },
-  {
-    id: "ErXwobaYiN019PkySvjV",
-    name: "Antoni - Versatile Pro",
-    description: "Smooth and professional. Adaptable for multiple genres.",
+    id: "nPczCjzI2devA6IIG8tc",
+    name: "Brian - Deep Emotional Narrator",
+    description: "Deep, warm, and emotionally resonant. Ideal for long-form storytelling.",
   },
 ];
 
