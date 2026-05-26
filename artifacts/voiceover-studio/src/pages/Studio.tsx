@@ -6,10 +6,11 @@ import {
   getGetVoiceoverStatusQueryKey,
 } from "@workspace/api-client-react";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Play, Download, Mic2, AlertCircle, Loader2, StopCircle, RefreshCw } from "lucide-react";
+import { Play, Download, Mic2, AlertCircle, Loader2, RefreshCw, KeyRound } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -22,7 +23,11 @@ import { Card } from "@/components/ui/card";
 export default function Studio() {
   const [text, setText] = useState("");
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>("");
+  const [useCustomVoice, setUseCustomVoice] = useState(false);
+  const [customVoiceId, setCustomVoiceId] = useState("");
   const [currentTaskId, setCurrentTaskId] = useState<string | null>(null);
+
+  const activeVoiceId = useCustomVoice ? customVoiceId.trim() : selectedVoiceId;
 
   // Queries & Mutations
   const { data: voices, isLoading: isLoadingVoices, error: voicesError } = useListVoices();
@@ -51,10 +56,10 @@ export default function Studio() {
   const charCount = text.length;
 
   const handleGenerate = () => {
-    if (!text.trim() || !selectedVoiceId) return;
+    if (!text.trim() || !activeVoiceId) return;
 
     generateVoiceover.mutate(
-      { data: { text, voiceId: selectedVoiceId } },
+      { data: { text, voiceId: activeVoiceId } },
       {
         onSuccess: (data) => {
           setCurrentTaskId(data.taskId);
@@ -107,28 +112,64 @@ export default function Studio() {
               </p>
             </div>
 
-            <div className="w-full md:w-64">
-              {isLoadingVoices ? (
-                <div className="h-10 border border-border/50 rounded-md bg-card/50 flex items-center px-3 text-sm text-muted-foreground">
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Loading models...
-                </div>
-              ) : voicesError ? (
-                <div className="h-10 border border-destructive/50 rounded-md bg-destructive/10 flex items-center px-3 text-sm text-destructive">
-                  <AlertCircle className="w-4 h-4 mr-2" /> Failed to load
-                </div>
+            <div className="w-full md:w-72 flex flex-col gap-2">
+              {!useCustomVoice ? (
+                <>
+                  {isLoadingVoices ? (
+                    <div className="h-10 border border-border/50 rounded-md bg-card/50 flex items-center px-3 text-sm text-muted-foreground">
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Loading models...
+                    </div>
+                  ) : voicesError ? (
+                    <div className="h-10 border border-destructive/50 rounded-md bg-destructive/10 flex items-center px-3 text-sm text-destructive">
+                      <AlertCircle className="w-4 h-4 mr-2" /> Failed to load
+                    </div>
+                  ) : (
+                    <Select value={selectedVoiceId} onValueChange={setSelectedVoiceId} disabled={!!isGenerating}>
+                      <SelectTrigger className="w-full bg-card border-border/50 focus:ring-primary h-10 font-mono text-sm" data-testid="select-voice">
+                        <SelectValue placeholder="SELECT VOICE MODEL" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-border/50">
+                        {voices?.map((voice) => (
+                          <SelectItem key={voice.id} value={voice.id} className="font-mono text-sm">
+                            {voice.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setUseCustomVoice(true)}
+                    disabled={!!isGenerating}
+                    className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-primary transition-colors w-fit"
+                    data-testid="button-use-custom-voice"
+                  >
+                    <KeyRound className="w-3 h-3" /> Use custom voice ID
+                  </button>
+                </>
               ) : (
-                <Select value={selectedVoiceId} onValueChange={setSelectedVoiceId} disabled={isGenerating}>
-                  <SelectTrigger className="w-full bg-card border-border/50 focus:ring-primary h-10 font-mono text-sm">
-                    <SelectValue placeholder="SELECT VOICE MODEL" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-card border-border/50">
-                    {voices?.map((voice) => (
-                      <SelectItem key={voice.id} value={voice.id} className="font-mono text-sm">
-                        {voice.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <>
+                  <div className="relative">
+                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/60" />
+                    <Input
+                      placeholder="Paste your ElevenLabs Voice ID..."
+                      value={customVoiceId}
+                      onChange={(e) => setCustomVoiceId(e.target.value)}
+                      disabled={!!isGenerating}
+                      className="pl-8 bg-card border-primary/30 focus:border-primary font-mono text-sm h-10 placeholder:text-muted-foreground/50"
+                      data-testid="input-custom-voice-id"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setUseCustomVoice(false); setCustomVoiceId(""); }}
+                    disabled={!!isGenerating}
+                    className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-primary transition-colors w-fit"
+                    data-testid="button-use-preset-voice"
+                  >
+                    Back to preset voices
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -160,7 +201,7 @@ export default function Studio() {
                 size="lg"
                 className="w-full md:w-auto min-w-[240px] h-14 bg-primary text-primary-foreground hover:bg-primary/90 font-display uppercase tracking-widest text-sm glow-border transition-all duration-300"
                 onClick={handleGenerate}
-                disabled={!text.trim() || !selectedVoiceId || generateVoiceover.isPending}
+                disabled={!text.trim() || !activeVoiceId || generateVoiceover.isPending}
                 data-testid="button-generate"
               >
                 {generateVoiceover.isPending ? (

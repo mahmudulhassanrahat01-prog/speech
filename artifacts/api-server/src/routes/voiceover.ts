@@ -15,18 +15,28 @@ const router: IRouter = Router();
 const PREDEFINED_VOICES = [
   {
     id: "21m00Tcm4TlvDq8ikWAM",
-    name: "Rachel - Soft Storyteller",
-    description: "Gentle and intimate. Great for personal narratives and audiobooks.",
+    name: "Rachel — Female / US / Narration",
+    description: "Calm, clear, and professional. Great for audiobooks and narration.",
   },
   {
     id: "29vD33N1CtxCmqQRPOHJ",
-    name: "Drew - News Narrator",
-    description: "Clear and authoritative. Ideal for news, documentaries, and narration.",
+    name: "Drew — Male / US / News",
+    description: "Authoritative and trustworthy. Ideal for news and documentary content.",
   },
   {
-    id: "nPczCjzI2devA6IIG8tc",
-    name: "Brian - Deep Emotional Narrator",
-    description: "Deep, warm, and emotionally resonant. Ideal for long-form storytelling.",
+    id: "2EiwX9f2maCO1pH7aRGW",
+    name: "Clyde — Male / US / Video Games",
+    description: "Warm and expressive with character depth.",
+  },
+  {
+    id: "pNInz6obpgmo5kwVteon",
+    name: "Adam — Male / US / Narration (Deep)",
+    description: "Deep, resonant, and emotionally engaging. Perfect for dramatic storytelling.",
+  },
+  {
+    id: "piTKgcLEGmPEeTeEOQAJ",
+    name: "Nicole — Female / US / Whisper",
+    description: "Soft and intimate. Works beautifully for ASMR and close narration.",
   },
 ];
 
