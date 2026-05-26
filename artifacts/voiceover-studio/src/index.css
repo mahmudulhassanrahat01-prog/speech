@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Syncopate:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+  --font-display: var(--app-font-display);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  /* Defaulting to dark mode as it's a pro studio tool */
+  color-scheme: dark;
+  
+  --background: 240 10% 4%;
+  --foreground: 240 10% 96%;
+  --border: 240 10% 12%;
+  
+  --card: 240 10% 6%;
+  --card-foreground: 240 10% 96%;
+  --card-border: 240 10% 12%;
+  
+  --popover: 240 10% 6%;
+  --popover-foreground: 240 10% 96%;
+  --popover-border: 240 10% 12%;
+  
+  /* Electric Indigo */
+  --primary: 250 100% 65%;
+  --primary-foreground: 0 0% 100%;
+  
+  --secondary: 240 10% 15%;
+  --secondary-foreground: 240 10% 96%;
+  
+  --muted: 240 10% 12%;
+  --muted-foreground: 240 10% 65%;
+  
+  --accent: 250 100% 65%;
+  --accent-foreground: 0 0% 100%;
+  
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --input: 240 10% 16%;
+  --ring: 250 100% 65%;
+  
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'Space Mono', monospace;
+  --app-font-display: 'Syncopate', sans-serif;
+  
+  --radius: 0.25rem;
+}
+
+.dark {
+  --background: 240 10% 4%;
+  --foreground: 240 10% 96%;
+  --border: 240 10% 12%;
+  
+  --card: 240 10% 6%;
+  --card-foreground: 240 10% 96%;
+  --card-border: 240 10% 12%;
+  
+  --popover: 240 10% 6%;
+  --popover-foreground: 240 10% 96%;
+  --popover-border: 240 10% 12%;
+  
+  --primary: 250 100% 65%;
+  --primary-foreground: 0 0% 100%;
+  
+  --secondary: 240 10% 15%;
+  --secondary-foreground: 240 10% 96%;
+  
+  --muted: 240 10% 12%;
+  --muted-foreground: 240 10% 65%;
+  
+  --accent: 250 100% 65%;
+  --accent-foreground: 0 0% 100%;
+  
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --input: 240 10% 16%;
+  --ring: 250 100% 65%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+.glass-panel {
+  background: rgba(15, 15, 18, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glow-text {
+  text-shadow: 0 0 20px hsla(var(--primary) / 0.5);
+}
+
+.glow-border {
+  box-shadow: 0 0 20px hsla(var(--primary) / 0.2);
+}

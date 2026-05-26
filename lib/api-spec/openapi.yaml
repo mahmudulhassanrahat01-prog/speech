@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Voiceover Studio API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: voiceover
+    description: Voiceover generation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,102 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /voiceover/voices:
+    get:
+      operationId: listVoices
+      tags: [voiceover]
+      summary: List available voices
+      description: Returns predefined voice options
+      responses:
+        "200":
+          description: List of voices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Voice"
+
+  /voiceover/generate:
+    post:
+      operationId: generateVoiceover
+      tags: [voiceover]
+      summary: Start a voiceover generation job
+      description: Accepts a text transcript and voice selection, starts background processing, returns a task ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceoverInput"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceoverJob"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /voiceover/status/{taskId}:
+    get:
+      operationId: getVoiceoverStatus
+      tags: [voiceover]
+      summary: Get voiceover job status
+      description: Returns real-time progress percentage and status string
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceoverStatus"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /voiceover/download/{taskId}:
+    get:
+      operationId: downloadVoiceover
+      tags: [voiceover]
+      summary: Download the final MP3
+      description: Returns the merged MP3 file for a completed voiceover job
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: MP3 audio file
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Task not found or not completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +132,76 @@ components:
       required:
         - status
 
+    Voice:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+      required:
+        - id
+        - name
+        - description
+
+    VoiceoverInput:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+        voiceId:
+          type: string
+      required:
+        - text
+        - voiceId
+
+    VoiceoverJob:
+      type: object
+      properties:
+        taskId:
+          type: string
+        status:
+          type: string
+        message:
+          type: string
+      required:
+        - taskId
+        - status
+        - message
+
+    VoiceoverStatus:
+      type: object
+      properties:
+        taskId:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, merging, completed, failed]
+        progress:
+          type: integer
+        message:
+          type: string
+        totalChunks:
+          type: ["integer", "null"]
+        currentChunk:
+          type: ["integer", "null"]
+        downloadUrl:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+      required:
+        - taskId
+        - status
+        - progress
+        - message
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

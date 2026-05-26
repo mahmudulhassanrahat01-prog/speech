@@ -1,0 +1,28 @@
+Act as an expert Full-Stack Python Developer. I want to build a dedicated Web Application focused ONLY on generating long-form, ultra-realistic AI Voiceovers (up to 1 hour long) from text transcripts.
+
+Please build the application based on the following specifications:
+
+1. Core Architecture (Chunking & Merging Logic):
+   - Create a Python FastAPI (or Streamlit) backend.
+   - Implement a text-splitting function that automatically breaks down massive user inputs (up to 1 hour of reading length) into smaller paragraphs or chunks (approx. 4,000 characters each) without breaking words or sentences.
+   - Run a loop to send each text chunk sequentially to the ElevenLabs TTS API. Fetch the API key from environment variables/secrets as 'ELEVENLABS_API_KEY'.
+   - Use the highly realistic storytelling Voice ID: "pNInz6obpgmo5kwVteon" (Adam - Deep Emotional Narrator) as the default voice.
+   - Inside the API call payload, use the "eleven_multilingual_v2" model to ensure flawless Bengali and multilingual emotional speech synthesis. Set stability to 0.45 and similarity_boost to 0.85 for maximum natural flow.
+   - Save the returned audio segments as temporary files (`temp_1.mp3`, `temp_2.mp3`, etc.).
+   - Use the 'pydub' or 'MoviePy' library to seamlessly concatenate (merge) all these temporary audio clips into one final high-quality MP3 file named `final_voiceover.mp3`.
+   - Automatically delete all temporary chunk files once the final merged audio is successfully created.
+
+2. Background Processing & Status Tracking:
+   - Since 1-hour audio generation takes time, use a BackgroundTask/Thread so the frontend never times out.
+   - Create a status endpoint `/track/<task_id>` that returns the real-time progress percentage and status string (e.g., "Processing Chunk 3 of 15...", "Merging Audio Tracks...", "Completed").
+
+3. Frontend User Interface (UI):
+   - Design a modern, premium dark-themed minimalist UI focused completely on professional audio production.
+   - Include a massive Textarea for pasting the long transcript, a real-time character/word counter, and a dropdown menu to choose between different predefined Voice IDs (e.g., "Adam - Deep Narrator (pNInz6obpgmo5kwVteon)", "Rachel - Soft Storyteller (21m00Tcm4TlvDq8ikWAM)").
+   - Add a "Generate Voiceover" button that turns into a live loading spinner showing the exact progress (e.g., 45% - Processing Part 5).
+   - Once completed, show a beautiful customized Audio Player to preview the track and a prominent "Download Full MP3" button.
+
+4. Error Handling:
+   - Implement strict error handling for API credit exhaustion, empty inputs, or character limit breaches, and display clear, friendly messages to the user on the UI.
+
+Let's build this clean, dedicated AI Voiceover Studio application step-by-step.
