@@ -247,7 +247,7 @@ export default function Studio() {
             )}
 
             {isCompleted && statusData && (
-              <Card className="w-full max-w-2xl p-8 bg-card border-green-500/30 flex flex-col gap-8 animate-in slide-in-from-bottom-4 duration-500">
+              <Card className="w-full max-w-2xl p-8 bg-card border-green-500/30 flex flex-col gap-6 animate-in slide-in-from-bottom-4 duration-500">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="text-xl font-semibold text-foreground flex items-center gap-2">
@@ -262,6 +262,15 @@ export default function Studio() {
                     <RefreshCw className="w-4 h-4" />
                   </Button>
                 </div>
+
+                {statusData.usedFallback && statusData.fallbackWarning && (
+                  <div className="flex items-start gap-2.5 rounded-md border border-yellow-500/30 bg-yellow-500/10 px-4 py-3">
+                    <AlertCircle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
+                    <p className="text-xs text-yellow-400/90 font-mono leading-relaxed">
+                      {statusData.fallbackWarning}
+                    </p>
+                  </div>
+                )}
 
                 <div className="bg-background rounded-md p-4 border border-border/50 flex flex-col items-center justify-center min-h-[120px]">
                   {statusData.downloadUrl && (

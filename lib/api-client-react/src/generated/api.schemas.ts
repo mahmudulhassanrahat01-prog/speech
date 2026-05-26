@@ -51,6 +51,10 @@ export interface VoiceoverStatus {
   downloadUrl?: string | null;
   /** @nullable */
   error?: string | null;
+  /** @nullable */
+  usedFallback?: boolean | null;
+  /** @nullable */
+  fallbackWarning?: string | null;
 }
 
 export interface ApiError {

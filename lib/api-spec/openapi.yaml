@@ -192,6 +192,10 @@ components:
           type: ["string", "null"]
         error:
           type: ["string", "null"]
+        usedFallback:
+          type: ["boolean", "null"]
+        fallbackWarning:
+          type: ["string", "null"]
       required:
         - taskId
         - status

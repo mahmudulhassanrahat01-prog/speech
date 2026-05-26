@@ -6,7 +6,8 @@ import {
 } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 import { splitTextIntoChunks } from "../lib/textChunker";
-import { synthesizeChunk } from "../lib/elevenlabs";
+import { synthesizeChunk, ElevenLabsPlanError } from "../lib/elevenlabs";
+import { synthesizeChunkFallback, FALLBACK_ENGINE_LABEL } from "../lib/fallbackTts";
 import { mergeAudioBuffers } from "../lib/audioMerge";
 import { createTask, getTask, updateTask } from "../lib/taskStore";
 
@@ -69,7 +70,6 @@ router.post("/voiceover/generate", async (req, res): Promise<void> => {
 
   const task = createTask();
 
-  // Start background processing
   runVoiceoverJob(task.taskId, text.trim(), voiceId, apiKey).catch((err) => {
     logger.error({ err, taskId: task.taskId }, "Unexpected error in voiceover job");
     updateTask(task.taskId, {
@@ -114,6 +114,8 @@ router.get("/voiceover/status/:taskId", (req, res): void => {
     currentChunk: task.currentChunk,
     downloadUrl,
     error: task.error,
+    usedFallback: task.usedFallback,
+    fallbackWarning: task.fallbackWarning,
   });
 });
 
@@ -143,6 +145,35 @@ router.get("/voiceover/download/:taskId", (req, res): void => {
   res.send(task.audioBuffer);
 });
 
+async function synthesizeWithFallback(
+  text: string,
+  voiceId: string,
+  apiKey: string,
+  taskId: string,
+  chunkNum: number,
+  totalChunks: number,
+): Promise<{ buffer: Buffer; usedFallback: boolean }> {
+  try {
+    const buffer = await synthesizeChunk(text, voiceId, apiKey);
+    return { buffer, usedFallback: false };
+  } catch (err) {
+    if (err instanceof ElevenLabsPlanError) {
+      logger.warn(
+        { taskId, chunkNum, totalChunks, voiceId },
+        "ElevenLabs plan error — switching to Edge TTS fallback",
+      );
+      updateTask(taskId, {
+        message: `ElevenLabs plan limit reached. Switching to Edge TTS for chunk ${chunkNum} of ${totalChunks}...`,
+        usedFallback: true,
+        fallbackWarning: FALLBACK_ENGINE_LABEL,
+      });
+      const buffer = await synthesizeChunkFallback(text);
+      return { buffer, usedFallback: true };
+    }
+    throw err;
+  }
+}
+
 async function runVoiceoverJob(
   taskId: string,
   text: string,
@@ -163,6 +194,7 @@ async function runVoiceoverJob(
   });
 
   const audioBuffers: Buffer[] = [];
+  let jobUsedFallback = false;
 
   for (let i = 0; i < chunks.length; i++) {
     const chunkNum = i + 1;
@@ -175,35 +207,39 @@ async function runVoiceoverJob(
       currentChunk: chunkNum,
     });
 
-    logger.info({ taskId, chunkNum, totalChunks }, "Synthesizing chunk");
+    const { buffer, usedFallback } = await synthesizeWithFallback(
+      chunks[i],
+      voiceId,
+      apiKey,
+      taskId,
+      chunkNum,
+      totalChunks,
+    );
 
-    const buffer = await synthesizeChunk(chunks[i], voiceId, apiKey);
+    if (usedFallback) jobUsedFallback = true;
     audioBuffers.push(buffer);
 
-    const progressAfter = Math.round(((i + 1) / totalChunks) * 90);
     updateTask(taskId, {
-      progress: progressAfter,
+      progress: Math.round(((i + 1) / totalChunks) * 90),
       message: `Chunk ${chunkNum} of ${totalChunks} complete.`,
       currentChunk: chunkNum,
     });
   }
 
-  // Merge
   if (audioBuffers.length > 1) {
     updateTask(taskId, {
       status: "merging",
       progress: 92,
       message: "Merging audio tracks...",
     });
-
-    logger.info({ taskId, totalChunks }, "Merging audio buffers");
     const merged = await mergeAudioBuffers(audioBuffers);
-
     updateTask(taskId, {
       status: "completed",
       progress: 100,
       message: "Voiceover complete. Ready for playback and download.",
       audioBuffer: merged,
+      usedFallback: jobUsedFallback || null,
+      fallbackWarning: jobUsedFallback ? FALLBACK_ENGINE_LABEL : null,
     });
   } else {
     updateTask(taskId, {
@@ -211,10 +247,12 @@ async function runVoiceoverJob(
       progress: 100,
       message: "Voiceover complete. Ready for playback and download.",
       audioBuffer: audioBuffers[0],
+      usedFallback: jobUsedFallback || null,
+      fallbackWarning: jobUsedFallback ? FALLBACK_ENGINE_LABEL : null,
     });
   }
 
-  logger.info({ taskId }, "Voiceover job completed");
+  logger.info({ taskId, usedFallback: jobUsedFallback }, "Voiceover job completed");
 }
 
 export default router;

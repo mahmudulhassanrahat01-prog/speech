@@ -58,7 +58,9 @@ export const GetVoiceoverStatusResponse = zod.object({
   "totalChunks": zod.number().nullish(),
   "currentChunk": zod.number().nullish(),
   "downloadUrl": zod.string().nullish(),
-  "error": zod.string().nullish()
+  "error": zod.string().nullish(),
+  "usedFallback": zod.boolean().nullish(),
+  "fallbackWarning": zod.string().nullish()
 })
 
 

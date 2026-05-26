@@ -16,13 +16,13 @@ export interface VoiceoverTask {
   currentChunk: number | null;
   audioBuffer: Buffer | null;
   error: string | null;
+  usedFallback: boolean | null;
+  fallbackWarning: string | null;
   createdAt: Date;
 }
 
-// In-memory task store — keyed by taskId
 const tasks = new Map<string, VoiceoverTask>();
 
-// Clean up old tasks after 1 hour
 const TASK_TTL_MS = 60 * 60 * 1000;
 
 function cleanup(): void {
@@ -46,6 +46,8 @@ export function createTask(): VoiceoverTask {
     currentChunk: null,
     audioBuffer: null,
     error: null,
+    usedFallback: null,
+    fallbackWarning: null,
     createdAt: new Date(),
   };
   tasks.set(task.taskId, task);
